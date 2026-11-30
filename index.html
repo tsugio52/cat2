@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>圏論で考える心 第2回デモ</title>
+<style>
+:root { --navy:#1f3a5f; --orange:#e8892b; --blue:#2f6fa8; --pale:#d6e4f0; --gray:#e8e8e8; --ink:#1f2933; --bg:#f7f8fa; --green:#3f8a3a; --red:#c0392b; --card:#fff; --mute:#5b6770; }
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+body { margin:0; background:var(--bg); color:var(--ink); font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic","Meiryo",sans-serif; line-height:1.7; }
+.wrap { max-width:1040px; margin:0 auto; padding:16px 16px 60px; }
+h1 { font-size:1.5rem; color:var(--navy); margin:.3em 0 .1em; }
+h2 { font-size:1.2rem; color:var(--navy); margin:.2em 0 .4em; }
+h3 { font-size:1.05rem; color:var(--navy); margin:.6em 0 .3em; }
+.sub, .muted { color:var(--mute); font-size:.92rem; }
+.card { background:var(--card); border-radius:14px; padding:16px 20px; margin:14px 0; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+.pale { background:var(--pale); }
+.btn { display:inline-block; border:0; border-radius:10px; padding:9px 18px; font-size:.98rem; font-weight:700; background:var(--orange); color:#fff; cursor:pointer; margin:4px 6px 4px 0; font-family:inherit; }
+.btn:disabled { opacity:.45; cursor:default; }
+.btn.sec { background:var(--navy); }
+.btn.ghost { background:#fff; color:var(--navy); border:2px solid var(--navy); }
+.btn.sm { padding:5px 12px; font-size:.9rem; }
+.tabs { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0; }
+.tabs button { border:2px solid var(--navy); background:#fff; color:var(--navy); border-radius:22px; padding:6px 15px; font-size:.95rem; font-weight:700; cursor:pointer; font-family:inherit; }
+.tabs button.on { background:var(--navy); color:#fff; }
+.grid2 { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:16px; align-items:start; }
+@media (max-width:780px) { .grid2 { grid-template-columns:minmax(0,1fr); } }
+table { border-collapse:collapse; width:100%; font-size:.95rem; }
+th, td { border-bottom:1px solid var(--gray); padding:5px 8px; text-align:left; vertical-align:middle; }
+th { color:var(--navy); }
+.tw { overflow-x:auto; }
+svg { display:block; margin:0 auto; max-width:100%; height:auto; user-select:none; }
+select, input[type=text] { font-family:inherit; font-size:.95rem; padding:4px 6px; border:1px solid #b8c2cc; border-radius:6px; background:#fff; color:var(--ink); }
+input[type=text] { width:100%; }
+.note { border-left:4px solid var(--orange); padding:4px 12px; background:#fff8f0; margin:10px 0; }
+.fb { border-radius:10px; padding:10px 14px; margin:10px 0; font-weight:700; }
+.fb.ok { background:#e6f3e4; color:var(--green); }
+.fb.ng { background:#fbe9e7; color:var(--red); }
+.fb.neu { background:var(--pale); color:var(--navy); }
+.ok { color:var(--green); font-weight:700; }
+.ng { color:var(--red); font-weight:700; }
+.tag { display:inline-block; background:var(--navy); color:#fff; border-radius:6px; padding:1px 9px; font-size:.82rem; margin-right:6px; }
+.chips { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
+.chip { border:2px solid var(--navy); background:#fff; color:var(--navy); border-radius:18px; padding:4px 12px; font-weight:700; cursor:pointer; font-family:inherit; font-size:.95rem; }
+.chip.on { background:var(--orange); border-color:var(--orange); color:#fff; }
+.mono { font-family:"IBM Plex Mono",Menlo,Consolas,monospace; }
+.small { font-size:.86rem; }
+.foot { margin-top:30px; font-size:.84rem; color:var(--mute); }
+svg text { font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic","Meiryo",sans-serif; }
+.clk { cursor:pointer; }
+.stat { font-size:1.5rem; font-weight:800; color:var(--orange); }
+.center { text-align:center; }
+.grid2.r { grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); } @media (max-width:780px) { .grid2.r { grid-template-columns:minmax(0,1fr); } }
+</style></head>
+<body><div class="wrap">
+<div class="sub">圏論で考える心（全4回）</div>
+<h1>第2回 組み合わせと構造：デモ</h1>
+<div class="sub">積・余積・順序・モノイド・準同型を、動かして確かめます。</div>
+<nav class="tabs">
+  <button data-t="prod">① 積と普遍性</button>
+  <button data-t="coprod">② 余積と双対</button>
+  <button data-t="order">③ 順序（階層）</button>
+  <button data-t="sw">④ スイッチ</button>
+  <button data-t="game">⑤ ゲームの移動</button>
+  <button data-t="hom">⑥ 準同型</button>
+</nav>
+
+<section class="tab" id="prod">
+  <div class="card">
+    <h2>① 積：すべての組を並べる</h2>
+    <p>A（愛する側）と B（愛される側）の積 A × B は、<b>すべての組</b>を含みます。マスをクリックすると、射影 π₁（愛する側を取り出す）と π₂（愛される側を取り出す）が表示されます。</p>
+    <div class="chips" id="prN"></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><svg id="prSvg" viewBox="0 0 600 360"></svg><div id="prInfo" class="fb neu"></div></div>
+    <div class="card">
+      <h3>普遍性：⟨f, g⟩ はただ1つ</h3>
+      <p class="small">場面の集合 Z から、f（その場面で愛する側）と g（愛される側）を決めると、Z から A × B への矢印 ⟨f, g⟩ が<b>ただ1つ</b>決まります（図の数字の印）。場面は授業用の架空のものです。</p>
+      <div class="tw"><table id="prZ"></table></div>
+      <h3>自分で h を選んでみる</h3>
+      <p class="small">各場面を A × B のどのマスへ送るか選び、「π₁ ∘ h ＝ f、π₂ ∘ h ＝ g」になるか確かめます。</p>
+      <div class="tw"><table id="prH"></table></div>
+      <div id="prHfb" class="fb" hidden></div>
+    </div>
+  </div>
+</section>
+
+<section class="tab" id="coprod" hidden>
+  <div class="card">
+    <h2>② 余積：「または」でまとめる</h2>
+    <p>余積 X ⊔ Y は、X と Y を並べて1つにします。同じものが両方にあっても、<b>どちらから来たかの印</b>をつけて別のものとして扱います。ふつうの和集合 X ∪ Y と比べてください。</p>
+    <div class="grid2">
+      <div><b>X：果物</b><input type="text" id="cpX" value="りんご, バナナ, トマト"></div>
+      <div><b>Y：野菜</b><input type="text" id="cpY" value="にんじん, トマト"></div>
+    </div>
+    <p class="small muted">例は授業用です。「トマト」のように両方に入れたものがどう扱われるかを見てください。</p>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>和集合 X ∪ Y</h3><div class="chips" id="cpU"></div><p id="cpUn"></p></div>
+    <div class="card"><h3>余積 X ⊔ Y</h3><div class="chips" id="cpD"></div><p id="cpDn"></p></div>
+  </div>
+  <div class="card">
+    <h3>積と余積は「矢印を逆にした」関係（双対）</h3>
+    <div class="chips"><button class="chip" id="duBtn">矢印を逆にする</button></div>
+    <svg id="duSvg" viewBox="0 0 640 290" style="max-width:620px"></svg>
+    <p id="duTxt"></p>
+  </div>
+</section>
+
+<section class="tab" id="order" hidden>
+  <div class="card">
+    <h2>③ 順序：階層を矢印で描く</h2>
+    <p>矢印 a → b は「a は b に含まれる（a ≦ b）」を表します。カテゴリーを2つ順にクリックすると、1つ目 ≦ 2つ目 かどうかを、矢印の道すじで判定します。</p>
+    <div class="chips">
+      <label><input type="checkbox" id="odT"> 推移律で導かれる矢印も描く（合成）</label>
+      <label><input type="checkbox" id="odR"> 自分自身への矢印も描く（反射律・恒等）</label>
+    </div>
+    <p class="small muted">カテゴリーの例は授業用です。</p>
+  </div>
+  <div class="grid2">
+    <div class="card"><svg id="odSvg" viewBox="0 0 600 400"></svg></div>
+    <div class="card"><div id="odFb" class="fb neu">1つ目のカテゴリーをクリックしてください。</div><p id="odCnt"></p></div>
+  </div>
+</section>
+
+<section class="tab" id="sw" hidden>
+  <div class="card">
+    <h2>④ スイッチを押す：モノイドの作用</h2>
+    <p>「押す」という行為を何回か続けます。行為の列は回数で数えられ（自然数のモノイド）、それが照明の状態に<b>作用</b>します。</p>
+    <div class="chips" id="swN"></div>
+  </div>
+  <div class="grid2">
+    <div class="card center">
+      <svg id="swSvg" viewBox="0 0 300 200"></svg>
+      <button class="btn" id="swPush">押す</button><button class="btn ghost" id="swReset">最初から</button>
+      <p id="swTxt"></p>
+    </div>
+    <div class="card">
+      <h3>2つの押し方を比べる</h3>
+      <p>押す回数 a と b を決めると、同じ状態になるでしょうか。</p>
+      <div class="chips">a = <input type="text" id="swA" value="3" style="width:70px"> 回　b = <input type="text" id="swB" value="7" style="width:70px"> 回</div>
+      <div id="swFb" class="fb" hidden></div>
+    </div>
+  </div>
+</section>
+
+<section class="tab" id="game" hidden>
+  <div class="card">
+    <h2>⑤ ゲームのキャラクターを動かす</h2>
+    <p>操作は u（上）・d（下）・r（右）の3つ。2つの操作の列を入力して「動かす」を押すと、<span style="color:#e8892b;font-weight:700">列1</span>と<span style="color:#2f6fa8;font-weight:700">列2</span>の動きを描きます。列としては違っても、<b>行為として同じ</b>（同じ所に着く）ことがあります。</p>
+    <div class="chips" id="gmPre"></div>
+    <div class="grid2">
+      <div><b>列1</b><input type="text" id="gm1" value="u, r"></div>
+      <div><b>列2</b><input type="text" id="gm2" value="r, u"></div>
+    </div>
+    <button class="btn" id="gmGo">動かす</button>
+    <p class="small muted">Spivak (2014) のゲームの例をもとにした体験です。マス目の大きさは授業用。</p>
+  </div>
+  <div class="grid2">
+    <div class="card"><svg id="gmSvg" viewBox="0 0 540 400"></svg></div>
+    <div class="card"><div class="tw"><table id="gmTab"></table></div><div id="gmFb" class="fb" hidden></div></div>
+  </div>
+</section>
+
+<section class="tab" id="hom" hidden>
+  <div class="card">
+    <h2>⑥ 構造を保つ写像：準同型</h2>
+    <p>リストのモノイド（つなぐ操作 ++、空のリスト [ ]）から、自然数のモノイド（足し算 +、0）への写像 φ を考えます。<b>準同型</b>とは「つないでから φ ＝ φ してから足す」「φ([ ]) ＝ 0」が成り立つ写像です。</p>
+    <div class="grid2">
+      <div><b>リスト xs</b><input type="text" id="hmX" value="a, b, c"></div>
+      <div><b>リスト ys</b><input type="text" id="hmY" value="d, e"></div>
+    </div>
+  </div>
+  <div class="card"><div class="tw"><table id="hmTab"></table></div>
+  <p class="small muted">「長さの2倍」は第4回で Phillips &amp; Wilson の議論（len′）として再び登場します。「長さ＋1」は比較のために授業で用意した写像です。</p></div>
+</section>
+
+<div class="foot">このページは授業の理解を深めるための教材です。ファイル1つで動きます（インターネット接続は不要）。</div>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const NSV = 'http://www.w3.org/2000/svg';
+const COL = { o:'#e8892b', b:'#2f6fa8', n:'#1f3a5f', g:'#3f8a3a', r:'#c0392b', k:'#8a96a3', p:'#d6e4f0' };
+function S(tag, a, p) { const e = document.createElementNS(NSV, tag); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
+function T(p, x, y, txt, a) { const t = S('text', Object.assign({ x, y, 'text-anchor':'middle', 'dominant-baseline':'central', 'font-size':16, fill:'#1f2933' }, a || {}), p); t.textContent = txt; return t; }
+function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c])); }
+// arrow from (x1,y1) to (x2,y2), shortened by r1 / r2
+function arr(p, x1, y1, x2, y2, o) {
+  o = Object.assign({ c:'o', w:2.4, r1:0, r2:0, dash:null, bend:0 }, o || {});
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1;
+  const ax = x1 + dx * o.r1 / L, ay = y1 + dy * o.r1 / L, bx = x2 - dx * o.r2 / L, by = y2 - dy * o.r2 / L;
+  const a = { stroke:COL[o.c] || o.c, 'stroke-width':o.w, fill:'none', 'marker-end':'url(#m' + (COL[o.c] ? o.c : 'o') + ')' };
+  if (o.dash) a['stroke-dasharray'] = o.dash;
+  let e;
+  if (o.bend) {
+    const mx = (ax + bx) / 2 - dy / L * o.bend, my = (ay + by) / 2 + dx / L * o.bend;
+    a.d = `M${ax},${ay} Q${mx},${my} ${bx},${by}`; e = S('path', a, p); e._mid = [(ax + 2 * mx + bx) / 4, (ay + 2 * my + by) / 4];
+  } else { Object.assign(a, { x1:ax, y1:ay, x2:bx, y2:by }); e = S('line', a, p); e._mid = [(ax + bx) / 2, (ay + by) / 2]; }
+  return e;
+}
+function loop(p, x, y, r, o) { // self-loop above a node at (x,y) with node radius r
+  o = Object.assign({ c:'b', w:2.2 }, o || {});
+  return S('path', { d:`M${x - 10},${y - r} C${x - 34},${y - r - 46} ${x + 34},${y - r - 46} ${x + 10},${y - r - 2}`, stroke:COL[o.c], 'stroke-width':o.w, fill:'none', 'marker-end':'url(#m' + o.c + ')' }, p);
+}
+function addDefs() {
+  const sv = S('svg', { width:0, height:0, style:'position:absolute' }, document.body);
+  const d = S('defs', {}, sv);
+  for (const k in COL) {
+    const m = S('marker', { id:'m' + k, viewBox:'0 0 10 10', refX:9, refY:5, markerWidth:7, markerHeight:7, orient:'auto-start-reverse', markerUnits:'strokeWidth' }, d);
+    S('path', { d:'M0,0 L10,5 L0,10 z', fill:COL[k] }, m);
+  }
+}
+function initTabs() {
+  const bs = $$('.tabs button');
+  const show = id => { bs.forEach(b => b.classList.toggle('on', b.dataset.t === id)); $$('section.tab').forEach(s => s.hidden = s.id !== id); };
+  bs.forEach(b => b.onclick = () => { show(b.dataset.t); try { history.replaceState(null, '', '#' + b.dataset.t); } catch (e) {} });
+  const h = (location.hash || '').slice(1);
+  show(bs.some(b => b.dataset.t === h) ? h : bs[0].dataset.t);
+}
+function fb(el, kind, html) { el.className = 'fb ' + kind; el.innerHTML = html; el.hidden = false; }
+function sel(opts, val, on) { const s = document.createElement('select'); opts.forEach(o => { const op = document.createElement('option'); op.value = o; op.textContent = o; if (o === val) op.selected = true; s.appendChild(op); }); if (on) s.onchange = () => on(s.value); return s; }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function fmtList(xs) { return '[' + xs.join(', ') + ']'; }
+function parseNums(s) { return s.split(/[,\s、，]+/).filter(x => x !== '').map(Number).filter(x => !isNaN(x)); }
+addDefs();
+
+// ---------- ① product ----------
+(function () {
+  let people = ['ジョン', 'メアリー'], cell = null;
+  const Z = ['場面1', '場面2', '場面3'];
+  const f = { 場面1:'ジョン', 場面2:'メアリー', 場面3:'メアリー' }, g = { 場面1:'メアリー', 場面2:'ジョン', 場面3:'メアリー' };
+  const h = { 場面1:null, 場面2:null, 場面3:null };
+  const nb = $('#prN');
+  [['2人（John, Mary）', 2], ['3人にする（授業用に1人追加）', 3]].forEach(([lab, k]) => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = lab; b.dataset.k = k; b.onclick = () => { people = k === 2 ? ['ジョン', 'メアリー'] : ['ジョン', 'メアリー', 'スー']; cell = null; Z.forEach(z => { if (!people.includes(f[z])) f[z] = people[0]; if (!people.includes(g[z])) g[z] = people[0]; h[z] = null; }); draw(); }; nb.appendChild(b); });
+  const svg = $('#prSvg');
+  function draw() {
+    Array.from(nb.children).forEach(b => b.classList.toggle('on', +b.dataset.k === people.length));
+    clear(svg);
+    const n = people.length, W = 420 / n, H = 250 / n, x0 = 160, y0 = 80;
+    T(svg, x0 + 210, 18, 'B（愛される側）', { 'font-weight':700, fill:'#2f6fa8' });
+    T(svg, 26, y0 + 125, 'A（愛する側）', { 'font-weight':700, fill:'#e8892b', transform:'rotate(-90 26 ' + (y0 + 125) + ')' });
+    people.forEach((p, j) => { const on = cell && cell[1] === j; S('rect', { x:x0 + j * W + 6, y:30, width:W - 12, height:34, rx:8, fill:on ? '#2f6fa8' : '#eef1f4' }, svg); T(svg, x0 + j * W + W / 2, 47, p, { 'font-weight':700, fill:on ? '#fff' : '#1f2933' }); });
+    people.forEach((p, i) => { const on = cell && cell[0] === i; S('rect', { x:52, y:y0 + i * H + 6, width:96, height:H - 12, rx:8, fill:on ? '#e8892b' : '#eef1f4' }, svg); T(svg, 100, y0 + i * H + H / 2, p, { 'font-weight':700, fill:on ? '#fff' : '#1f2933' }); });
+    const marks = {};
+    Z.forEach((z, k) => { const key = people.indexOf(f[z]) + ',' + people.indexOf(g[z]); (marks[key] = marks[key] || []).push(k + 1); });
+    people.forEach((a, i) => people.forEach((b, j) => {
+      const gg = S('g', { class:'clk' }, svg);
+      const on = cell && cell[0] === i && cell[1] === j;
+      S('rect', { x:x0 + j * W + 4, y:y0 + i * H + 4, width:W - 8, height:H - 8, rx:10, fill:on ? '#fff3e6' : '#d6e4f0', stroke:on ? '#e8892b' : 'none', 'stroke-width':3 }, gg);
+      T(gg, x0 + j * W + W / 2, y0 + i * H + H / 2 - (n === 2 ? 10 : 6), '(' + a + ', ' + b + ')', { 'font-size':n === 2 ? 17 : 13, 'font-weight':700 });
+      T(gg, x0 + j * W + W / 2, y0 + i * H + H / 2 + (n === 2 ? 16 : 12), a + 'は' + b + 'を愛する', { 'font-size':n === 2 ? 13 : 10, fill:'#5b6770' });
+      (marks[i + ',' + j] || []).forEach((m, q) => { S('circle', { cx:x0 + j * W + 20 + q * 22, cy:y0 + i * H + 20, r:10, fill:'#1f3a5f' }, gg); T(gg, x0 + j * W + 20 + q * 22, y0 + i * H + 20, m, { fill:'#fff', 'font-size':12, 'font-weight':700 }); });
+      gg.onclick = () => { cell = on ? null : [i, j]; draw(); };
+    }));
+    if (cell) {
+      const cx = x0 + cell[1] * W + W / 2, cy = y0 + cell[0] * H + H / 2;
+      arr(svg, cx - W / 2 + 10, cy, 150, cy, { c:'o', w:3.5 }); T(svg, cx - W / 2 - 6, cy - 14, 'π₁', { 'font-weight':800, fill:'#e8892b', 'font-size':18 });
+      arr(svg, cx, cy - H / 2 + 10, cx, 66, { c:'b', w:3.5 }); T(svg, cx + 18, cy - H / 2 + 2, 'π₂', { 'font-weight':800, fill:'#2f6fa8', 'font-size':18 });
+      $('#prInfo').innerHTML = 'π₁(' + people[cell[0]] + ', ' + people[cell[1]] + ') ＝ ' + people[cell[0]] + '（愛する側）／ π₂ ＝ ' + people[cell[1]] + '（愛される側）';
+    } else $('#prInfo').innerHTML = 'A × B のマスは ' + n + ' × ' + n + ' ＝ ' + (n * n) + ' 個。どの人も、どちらの役割にもなれる組が<b>すべて</b>そろっています（表象の体系性）。マスをクリックしてください。';
+    // Z table
+    const zt = $('#prZ'); zt.innerHTML = '<tr><th>場面</th><th>f（愛する側）</th><th>g（愛される側）</th><th>⟨f, g⟩</th></tr>';
+    Z.forEach((z, k) => { const tr = document.createElement('tr'); tr.innerHTML = '<td><b>' + (k + 1) + '</b> ' + z + '</td><td></td><td></td><td>(' + f[z] + ', ' + g[z] + ')</td>'; tr.children[1].appendChild(sel(people, f[z], v => { f[z] = v; draw(); })); tr.children[2].appendChild(sel(people, g[z], v => { g[z] = v; draw(); })); zt.appendChild(tr); });
+    // h table
+    const cells = []; people.forEach(a => people.forEach(b => cells.push('(' + a + ', ' + b + ')')));
+    const ht = $('#prH'); ht.innerHTML = '<tr><th>場面</th><th>h の行き先</th><th>π₁ ∘ h ＝ f ?</th><th>π₂ ∘ h ＝ g ?</th></tr>';
+    let all = true, filled = true;
+    Z.forEach((z, k) => {
+      if (h[z] && !cells.includes(h[z])) h[z] = null;
+      const tr = document.createElement('tr');
+      const s = sel(['（選ぶ）'].concat(cells), h[z] || '（選ぶ）', v => { h[z] = v === '（選ぶ）' ? null : v; draw(); });
+      let c1 = '—', c2 = '—';
+      if (h[z]) { const [a, b] = h[z].slice(1, -1).split(', '); const o1 = a === f[z], o2 = b === g[z]; if (!o1 || !o2) all = false; c1 = o1 ? '<span class="ok">○</span>' : '<span class="ng">×</span>'; c2 = o2 ? '<span class="ok">○</span>' : '<span class="ng">×</span>'; } else filled = false;
+      tr.innerHTML = '<td>' + (k + 1) + '</td><td></td><td>' + c1 + '</td><td>' + c2 + '</td>'; tr.children[1].appendChild(s); ht.appendChild(tr);
+    });
+    const hf = $('#prHfb');
+    if (!filled) hf.hidden = true;
+    else if (all) fb(hf, 'ok', 'h は ⟨f, g⟩ と同じになりました。条件を満たす矢印は、これ以外にありません（ただ1つ）。');
+    else fb(hf, 'ng', '条件を満たさない場面があります。f と g を決めると、行き先は1つに決まってしまうのです。');
+  }
+  draw();
+})();
+
+// ---------- ② coproduct & duality ----------
+(function () {
+  const split = s => s.split(/[,、，]+/).map(x => x.trim()).filter(Boolean);
+  function upd() {
+    const X = split($('#cpX').value), Y = split($('#cpY').value);
+    const U = Array.from(new Set(X.concat(Y)));
+    $('#cpU').innerHTML = U.map(e => '<span class="chip">' + esc(e) + '</span>').join('');
+    $('#cpD').innerHTML = X.map(e => '<span class="chip">' + esc(e) + '<sub style="color:#e8892b">X</sub></span>').join('') + Y.map(e => '<span class="chip" style="border-color:#2f6fa8;color:#2f6fa8">' + esc(e) + '<sub>Y</sub></span>').join('');
+    const both = X.filter(e => Y.includes(e));
+    $('#cpUn').innerHTML = '要素の数：<b>' + U.length + '</b>' + (both.length ? '（「' + both.map(esc).join('」「') + '」は1つにまとまり、どちらから来たか分からなくなる）' : '');
+    $('#cpDn').innerHTML = '要素の数：<b>' + (X.length + Y.length) + '</b> ＝ ' + X.length + ' ＋ ' + Y.length + (both.length ? '（「' + both.map(esc).join('」「') + '」も、印つきで別々に残る）' : '');
+  }
+  $('#cpX').oninput = upd; $('#cpY').oninput = upd; upd();
+  let dual = false;
+  const svg = $('#duSvg');
+  function box(x, y, t, c) { S('rect', { x:x - 60, y:y - 22, width:120, height:44, rx:10, fill:c || '#d6e4f0', stroke:'#1f3a5f', 'stroke-width':1.5 }, svg); T(svg, x, y, t, { 'font-weight':700 }); }
+  function draw() {
+    clear(svg);
+    const A = [110, 200], P = [320, 200], B = [530, 200], Zp = [320, 60];
+    if (!dual) {
+      arr(svg, P[0] - 60, P[1], A[0] + 62, A[1], { c:'o', w:3 }); T(svg, 215, 222, 'π₁', { fill:'#e8892b', 'font-weight':800 });
+      arr(svg, P[0] + 60, P[1], B[0] - 62, B[1], { c:'o', w:3 }); T(svg, 425, 222, 'π₂', { fill:'#e8892b', 'font-weight':800 });
+      arr(svg, Zp[0] - 50, Zp[1] + 18, A[0] + 20, A[1] - 24, { c:'b', w:2.4 }); T(svg, 175, 115, 'f', { fill:'#2f6fa8', 'font-weight':800 });
+      arr(svg, Zp[0] + 50, Zp[1] + 18, B[0] - 20, B[1] - 24, { c:'b', w:2.4 }); T(svg, 465, 115, 'g', { fill:'#2f6fa8', 'font-weight':800 });
+      arr(svg, Zp[0], Zp[1] + 24, P[0], P[1] - 26, { c:'n', w:2.4, dash:'7 5' }); T(svg, 360, 130, '⟨f, g⟩', { fill:'#1f3a5f', 'font-weight':800 });
+      box(...A, 'A'); box(...P, 'A × B', '#fff3e6'); box(...B, 'B'); box(...Zp, 'Z');
+      $('#duTxt').innerHTML = '<b>積</b>：A × B から A、B へ矢印が<b>出る</b>（射影）。Z から A、B への矢印 f、g があれば、Z から A × B への矢印がただ1つ決まる。';
+    } else {
+      const Zq = [320, 255];
+      arr(svg, A[0] + 62, A[1] - 60, P[0] - 60, P[1] - 60, { c:'o', w:3 }); T(svg, 215, 122, 'ι₁', { fill:'#e8892b', 'font-weight':800 });
+      arr(svg, B[0] - 62, B[1] - 60, P[0] + 60, P[1] - 60, { c:'o', w:3 }); T(svg, 425, 122, 'ι₂', { fill:'#e8892b', 'font-weight':800 });
+      arr(svg, A[0] + 20, A[1] - 36, Zq[0] - 50, Zq[1] - 18, { c:'b', w:2.4 }); T(svg, 175, 215, 'f', { fill:'#2f6fa8', 'font-weight':800 });
+      arr(svg, B[0] - 20, B[1] - 36, Zq[0] + 50, Zq[1] - 18, { c:'b', w:2.4 }); T(svg, 465, 215, 'g', { fill:'#2f6fa8', 'font-weight':800 });
+      arr(svg, P[0], P[1] - 34, Zq[0], Zq[1] - 24, { c:'n', w:2.4, dash:'7 5' }); T(svg, 360, 200, '[f, g]', { fill:'#1f3a5f', 'font-weight':800 });
+      box(A[0], 140, 'A'); box(P[0], 140, 'A ⊔ B', '#fff3e6'); box(B[0], 140, 'B'); box(...Zq, 'Z');
+      $('#duTxt').innerHTML = '<b>余積</b>：A、B から A ⊔ B へ矢印が<b>入る</b>（入射）。A、B から Z への矢印 f、g があれば、A ⊔ B から Z への矢印がただ1つ決まる。積の図の矢印を<b>すべて逆向き</b>にしたものです。';
+    }
+    $('#duBtn').classList.toggle('on', dual);
+  }
+  $('#duBtn').onclick = () => { dual = !dual; draw(); }; draw();
+})();
+
+// ---------- ③ order ----------
+(function () {
+  const N = { 動物:[300, 50], 哺乳類:[160, 160], 鳥類:[440, 160], イヌ:[80, 270], ネコ:[240, 270], ペンギン:[440, 270], 柴犬:[80, 365] };
+  const E = [['哺乳類', '動物'], ['鳥類', '動物'], ['イヌ', '哺乳類'], ['ネコ', '哺乳類'], ['ペンギン', '鳥類'], ['柴犬', 'イヌ']];
+  const keys = Object.keys(N);
+  const up = a => E.filter(e => e[0] === a).map(e => e[1]);
+  function path(a, b) { if (a === b) return [a]; for (const c of up(a)) { const p = path(c, b); if (p) return [a].concat(p); } return null; }
+  let first = null, second = null;
+  const svg = $('#odSvg');
+  function draw() {
+    clear(svg);
+    const showT = $('#odT').checked, showR = $('#odR').checked;
+    const pth = first && second ? path(first, second) : null;
+    const inP = (a, b) => pth && pth.some((x, i) => x === a && pth[i + 1] === b);
+    let derived = [];
+    keys.forEach(a => keys.forEach(b => { const p = path(a, b); if (p && p.length > 2) derived.push([a, b]); }));
+    if (showT) derived.forEach(([a, b]) => arr(svg, N[a][0], N[a][1], N[b][0], N[b][1], { c:'k', w:1.5, r1:26, r2:30, dash:'6 5', bend:(N[a][0] <= N[b][0] ? -40 : 40) }));
+    E.forEach(([a, b]) => arr(svg, N[a][0], N[a][1], N[b][0], N[b][1], { c:inP(a, b) ? 'o' : 'n', w:inP(a, b) ? 4 : 2.2, r1:24, r2:28 }));
+    keys.forEach(k => {
+      const [x, y] = N[k];
+      if (showR) loop(svg, x - 38, y - 2, 6, { c:'b', w:1.6 });
+      const g = S('g', { class:'clk' }, svg);
+      const on = k === first || k === second;
+      S('rect', { x:x - 50, y:y - 20, width:100, height:40, rx:10, fill:on ? '#e8892b' : (k === '動物' ? '#d6e4f0' : '#fff'), stroke:'#1f3a5f', 'stroke-width':1.5 }, g);
+      T(g, x, y, k, { 'font-weight':700, fill:on ? '#fff' : '#1f2933' });
+      g.onclick = () => { if (!first || second) { first = k; second = null; } else second = k; draw(); };
+    });
+    const nE = E.length, nT = derived.length, nR = keys.length;
+    $('#odCnt').innerHTML = '描かれている矢印：もとの矢印 ' + nE + ' 本' + (showT ? ' ＋ 合成で導かれる矢印 ' + nT + ' 本' : '') + (showR ? ' ＋ 恒等の矢印 ' + nR + ' 本' : '') + ' ＝ <b>' + (nE + (showT ? nT : 0) + (showR ? nR : 0)) + ' 本</b><br><span class="small muted">順序では、2つの要素の間の矢印は多くても1本です。</span>';
+    const box = $('#odFb');
+    if (!first) fb(box, 'neu', '1つ目のカテゴリーをクリックしてください。');
+    else if (!second) fb(box, 'neu', '「' + first + '」 ≦ ？　2つ目をクリックしてください。');
+    else if (pth) fb(box, 'ok', '「' + first + '」 ≦ 「' + second + '」：はい。' + (pth.length === 1 ? '同じものどうし（反射律）。' : pth.join(' → ') + (pth.length > 2 ? '（矢印をつなぐ＝推移律）' : '')));
+    else fb(box, 'ng', '「' + first + '」 ≦ 「' + second + '」：いいえ。「' + first + '」から「' + second + '」へ矢印をたどる道がありません。' + (path(second, first) ? '（逆向きの「' + second + '」 ≦ 「' + first + '」は成り立ちます）' : '（逆向きも成り立たない：比べられない2つ）'));
+  }
+  $('#odT').onchange = draw; $('#odR').onchange = draw; draw();
+})();
+
+// ---------- ④ switch ----------
+(function () {
+  const MODES = { 2:['切', '入'], 3:['切', '弱', '強'] };
+  let n = 2, k = 0;
+  const nb = $('#swN');
+  [['2つの状態（切・入）', 2], ['3つの状態（切→弱→強→切）', 3]].forEach(([lab, m]) => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = lab; b.dataset.m = m; b.onclick = () => { n = m; k = 0; draw(); }; nb.appendChild(b); });
+  function draw() {
+    Array.from(nb.children).forEach(b => b.classList.toggle('on', +b.dataset.m === n));
+    const svg = $('#swSvg'); clear(svg);
+    const st = k % n, names = MODES[n];
+    const glow = n === 2 ? (st ? 1 : 0) : st / 2;
+    S('circle', { cx:150, cy:80, r:56, fill:glow ? 'rgba(232,137,43,' + (0.35 + 0.65 * glow) + ')' : '#d9dde2', stroke:'#1f3a5f', 'stroke-width':2 }, svg);
+    T(svg, 150, 80, names[st], { 'font-size':30, 'font-weight':800, fill:glow ? '#fff' : '#5b6770' });
+    names.forEach((nm, i) => { S('circle', { cx:150 + (i - (n - 1) / 2) * 60, cy:170, r:14, fill:i === st ? '#e8892b' : '#fff', stroke:'#1f3a5f' }, svg); T(svg, 150 + (i - (n - 1) / 2) * 60, 170, nm, { 'font-size':12, 'font-weight':700, fill:i === st ? '#fff' : '#1f2933' }); });
+    $('#swTxt').innerHTML = '押した回数：<b>' + k + '</b> 回　→　' + k + ' を ' + n + ' で割った余りは <b>' + st + '</b>　→　状態「' + names[st] + '」<br><span class="small muted">状態は「押した回数を ' + n + ' で割った余り」だけで決まります。</span>';
+    cmp();
+  }
+  function cmp() {
+    const a = parseInt($('#swA').value, 10), b = parseInt($('#swB').value, 10), box = $('#swFb');
+    if (isNaN(a) || isNaN(b) || a < 0 || b < 0) { fb(box, 'neu', '0 以上の整数を入れてください。'); return; }
+    const names = MODES[n];
+    if (a % n === b % n) fb(box, 'ok', a + ' 回押す と ' + b + ' 回押す は、どちらも状態「' + names[a % n] + '」。回数は違っても、<b>行為として同じ</b>です（' + n + ' で割った余りが同じ）。');
+    else fb(box, 'ng', a + ' 回 →「' + names[a % n] + '」、' + b + ' 回 →「' + names[b % n] + '」。違う行為です。');
+  }
+  $('#swPush').onclick = () => { k++; draw(); }; $('#swReset').onclick = () => { k = 0; draw(); };
+  $('#swA').oninput = cmp; $('#swB').oninput = cmp; draw();
+})();
+
+// ---------- ⑤ game ----------
+(function () {
+  const C = 9, R = 7, SZ = 54, X0 = 27, Y0 = 11, start = [1, 3];
+  const pre = [['[u, d] と [ ]', 'u, d', ''], ['[u, r] と [r, u]', 'u, r', 'r, u'], ['[u, u, r] と [r, u, u]', 'u, u, r', 'r, u, u'], ['[u, r] と [r, d]', 'u, r', 'r, d'], ['[r, u, d, r] と [r, r]', 'r, u, d, r', 'r, r']];
+  const pb = $('#gmPre');
+  pre.forEach(([lab, a, b]) => { const bt = document.createElement('button'); bt.className = 'chip'; bt.textContent = lab; bt.onclick = () => { $('#gm1').value = a; $('#gm2').value = b; go(); }; pb.appendChild(bt); });
+  const parse = s => s.toLowerCase().split(/[^udr]*/).filter(Boolean).filter(c => 'udr'.includes(c));
+  const step = (p, c) => c === 'u' ? [p[0], p[1] - 1] : c === 'd' ? [p[0], p[1] + 1] : [p[0] + 1, p[1]];
+  const cen = p => [X0 + p[0] * SZ + SZ / 2, Y0 + p[1] * SZ + SZ / 2];
+  function go() {
+    const s1 = parse($('#gm1').value).slice(0, 12), s2 = parse($('#gm2').value).slice(0, 12);
+    const svg = $('#gmSvg'); clear(svg);
+    for (let i = 0; i < C; i++) for (let j = 0; j < R; j++) S('rect', { x:X0 + i * SZ, y:Y0 + j * SZ, width:SZ - 3, height:SZ - 3, rx:6, fill:'#eef1f4' }, svg);
+    const trace = (s, colr, off) => {
+      let p = start.slice();
+      s.forEach(c => { const q = step(p, c); const a = cen(p), b = cen(q); arr(svg, a[0] + off, a[1] + off, b[0] + off, b[1] + off, { c:colr, w:3.4, r2:4 }); p = q; });
+      return p;
+    };
+    const e1 = trace(s1, 'o', -6), e2 = trace(s2, 'b', 6);
+    const sc = cen(start);
+    S('circle', { cx:sc[0], cy:sc[1], r:13, fill:'#1f3a5f' }, svg); T(svg, sc[0], sc[1], 'S', { fill:'#fff', 'font-weight':800, 'font-size':13 });
+    [[e1, '#e8892b', -8], [e2, '#2f6fa8', 8]].forEach(([e, c, o]) => { const q = cen(e); S('circle', { cx:q[0] + o, cy:q[1] + o, r:10, fill:c, stroke:'#fff', 'stroke-width':2 }, svg); });
+    const nf = s => { const r = s.filter(c => c === 'r').length, v = s.filter(c => c === 'u').length - s.filter(c => c === 'd').length; return '右に' + r + '、' + (v >= 0 ? '上に' + v : '下に' + (-v)); };
+    const L = s => '[' + s.join(', ') + ']';
+    $('#gmTab').innerHTML = '<tr><th></th><th>列</th><th>結果（どこへ動くか）</th></tr><tr><td><b style="color:#e8892b">列1</b></td><td class="mono">' + L(s1) + '</td><td>' + nf(s1) + '</td></tr><tr><td><b style="color:#2f6fa8">列2</b></td><td class="mono">' + L(s2) + '</td><td>' + nf(s2) + '</td></tr>';
+    const sameList = L(s1) === L(s2), sameAct = e1[0] === e2[0] && e1[1] === e2[1];
+    const box = $('#gmFb');
+    if (sameAct) fb(box, 'ok', (sameList ? '列としても同じです。' : '列としては<b>違う</b>のに、着く場所は同じ → <b>行為として同じ</b>です。') + '<span style="font-weight:400"> どの位置から始めても同じように動くので、これはスタート位置によらない等しさです。</span>');
+    else fb(box, 'ng', '着く場所が違います → 違う行為です。');
+  }
+  $('#gmGo').onclick = go; go();
+})();
+
+// ---------- ⑥ homomorphism ----------
+(function () {
+  const split = s => s.split(/[,、，\s]+/).map(x => x.trim()).filter(Boolean);
+  const maps = [['長さ len', xs => xs.length], ['長さの2倍', xs => 2 * xs.length], ['長さ＋1', xs => xs.length + 1]];
+  function upd() {
+    const X = split($('#hmX').value), Y = split($('#hmY').value), XY = X.concat(Y);
+    let h = '<tr><th>写像 φ</th><th>φ(xs ++ ys)</th><th>φ(xs) ＋ φ(ys)</th><th>つなぐ↔足す</th><th>φ([ ]) ＝ 0 ?</th><th>準同型？</th></tr>';
+    maps.forEach(([nm, f]) => {
+      const a = f(XY), b = f(X) + f(Y), e = f([]);
+      const o1 = a === b, o2 = e === 0;
+      h += '<tr><td><b>' + nm + '</b></td><td>' + a + '</td><td>' + f(X) + ' ＋ ' + f(Y) + ' ＝ ' + b + '</td><td>' + (o1 ? '<span class="ok">○</span>' : '<span class="ng">×</span>') + '</td><td>' + e + ' ' + (o2 ? '<span class="ok">○</span>' : '<span class="ng">×</span>') + '</td><td>' + (o1 && o2 ? '<span class="ok">準同型</span>' : '<span class="ng">ちがう</span>') + '</td></tr>';
+    });
+    h += '<tr><td colspan="6" class="small">xs ++ ys ＝ <span class="mono">[' + XY.map(esc).join(', ') + ']</span></td></tr>';
+    $('#hmTab').innerHTML = h;
+  }
+  $('#hmX').oninput = upd; $('#hmY').oninput = upd; upd();
+})();
+
+initTabs();
+</script>
+</body></html>
